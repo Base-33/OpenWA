@@ -91,14 +91,14 @@ export class V1SessionsController {
       return {
         sessionId: session.id,
         status: qrData.status,
-        qr: qrData.qrCode,
+        qrCode: qrData.qrCode,
       };
     } catch {
       const openwaSession = await this.sessionService.findOne(session.openwaSessionId);
       return {
         sessionId: session.id,
         status: openwaSession.status,
-        qr: null,
+        qrCode: null,
       };
     }
   }

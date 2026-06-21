@@ -23,7 +23,7 @@ export class TenantApiKeysController {
       keyPrefix: apiKey.keyPrefix,
       rateLimit: apiKey.rateLimit,
       createdAt: apiKey.createdAt,
-      rawKey, // Only returned on creation
+      key: rawKey, // Only returned on creation
     };
   }
 

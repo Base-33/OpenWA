@@ -29,7 +29,7 @@ export function TumaLogin() {
     setError('');
 
     try {
-      let result: { access_token: string };
+      let result: { accessToken: string };
       if (mode === 'login') {
         result = await tenantAuthApi.login({ email, password });
       } else {
@@ -40,7 +40,7 @@ export function TumaLogin() {
           ...(company.trim() ? { company } : {}),
         });
       }
-      setJwtToken(result.access_token);
+      setJwtToken(result.accessToken);
       navigate('/tuma');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');

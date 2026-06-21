@@ -173,13 +173,13 @@ async function apiKeyRequest<T>(endpoint: string, options: RequestInit = {}): Pr
 
 export const tenantAuthApi = {
   register: (data: { email: string; password: string; name: string; company?: string }) =>
-    jwtRequest<{ access_token: string }>('/tenant/auth/register', {
+    jwtRequest<{ accessToken: string }>('/tenant/auth/register', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
 
   login: (data: { email: string; password: string }) =>
-    jwtRequest<{ access_token: string }>('/tenant/auth/login', {
+    jwtRequest<{ accessToken: string }>('/tenant/auth/login', {
       method: 'POST',
       body: JSON.stringify(data),
     }),

@@ -40,6 +40,10 @@ export class BillingWebhookController {
         throw new ForbiddenException('Missing webhook signature');
       }
 
+      // NOTE: This computes the HMAC over the re-serialized JSON body. If Intasend signs
+      // over raw request bytes, differences in key order or whitespace may cause false
+      // rejections. A more robust approach would capture req.rawBody via NestJS's raw body
+      // option and compute the HMAC over that instead.
       const expectedSignature = crypto
         .createHmac('sha256', this.webhookSecret)
         .update(JSON.stringify(payload))
