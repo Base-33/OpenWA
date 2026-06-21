@@ -74,6 +74,16 @@ export default () => ({
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
   },
 
+  // Billing / Intasend configuration
+  billing: {
+    intasend: {
+      apiKey: process.env.INTASEND_API_KEY || '',
+      publishableKey: process.env.INTASEND_PUBLISHABLE_KEY || '',
+      environment: (process.env.INTASEND_ENVIRONMENT || 'sandbox') as 'sandbox' | 'live',
+      webhookSecret: process.env.INTASEND_WEBHOOK_SECRET || '',
+    },
+  },
+
   // WhatsApp engine configuration
   engine: {
     type: process.env.ENGINE_TYPE || 'whatsapp-web.js',
