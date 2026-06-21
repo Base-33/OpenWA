@@ -55,6 +55,25 @@ export default () => ({
     sslRejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false',
   },
 
+  // Tenant Database configuration (multi-tenant foundation)
+  tenantDatabase: {
+    type: process.env.TENANT_DB_TYPE || 'sqlite',
+    database: process.env.TENANT_DB_NAME || './data/tenant.sqlite',
+    name: process.env.TENANT_DB_NAME || 'tuma_tenant',
+    host: process.env.TENANT_DB_HOST || 'localhost',
+    port: parseInt(process.env.TENANT_DB_PORT || '5432', 10),
+    username: process.env.TENANT_DB_USERNAME,
+    password: process.env.TENANT_DB_PASSWORD,
+    synchronize: process.env.TENANT_DB_SYNCHRONIZE !== 'false',
+    logging: process.env.TENANT_DB_LOGGING === 'true',
+  },
+
+  // Tenant Auth configuration
+  tenantAuth: {
+    jwtSecret: process.env.JWT_SECRET || 'tuma-dev-secret',
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
+  },
+
   // WhatsApp engine configuration
   engine: {
     type: process.env.ENGINE_TYPE || 'whatsapp-web.js',

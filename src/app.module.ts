@@ -33,6 +33,7 @@ import { HooksModule } from './core/hooks';
 import { PluginsModule } from './core/plugins';
 import { PluginsApiModule } from './modules/plugins/plugins.module';
 import { ExtensionsModule } from './plugins/extensions/extensions.module';
+import { TenantModule } from './modules/tenant/tenant.module';
 
 // Only import QueueModule if explicitly enabled to avoid Redis connection errors
 const queueModules: Array<Type | DynamicModule> = [];
@@ -165,6 +166,41 @@ if (dashboardServingEnabled && dashboardBuildPresent) {
       },
     }),
 
+    // Tenant Database (multi-tenant foundation - Tuma platform)
+    TypeOrmModule.forRootAsync({
+      name: 'tenant',
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const dbType = configService.get<string>('tenantDatabase.type', 'sqlite');
+
+        if (dbType === 'postgres') {
+          return {
+            name: 'tenant',
+            type: 'postgres' as const,
+            host: configService.get<string>('tenantDatabase.host'),
+            port: configService.get<number>('tenantDatabase.port'),
+            username: configService.get<string>('tenantDatabase.username'),
+            password: configService.get<string>('tenantDatabase.password'),
+            database: configService.get<string>('tenantDatabase.name', 'tuma_tenant'),
+            entities: [__dirname + '/modules/tenant/**/*.entity{.ts,.js}'],
+            synchronize: configService.get<boolean>('tenantDatabase.synchronize', false),
+            migrationsRun: true,
+            logging: configService.get<boolean>('tenantDatabase.logging', false),
+          };
+        }
+
+        return {
+          name: 'tenant',
+          type: 'sqlite' as const,
+          database: configService.get<string>('tenantDatabase.database', './data/tenant.sqlite'),
+          entities: [__dirname + '/modules/tenant/**/*.entity{.ts,.js}'],
+          synchronize: configService.get<boolean>('tenantDatabase.synchronize', true),
+          logging: configService.get<boolean>('tenantDatabase.logging', false),
+        };
+      },
+    }),
+
     // Rate limiting
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
@@ -218,6 +254,7 @@ if (dashboardServingEnabled && dashboardBuildPresent) {
     CatalogModule, // Phase 3: Catalog API (WhatsApp Business)
     PluginsApiModule, // Phase 5: Plugins API
     ExtensionsModule, // First-party extension plugins (registered disabled)
+    TenantModule, // Multi-tenant foundation (Tuma platform)
     ...serveStaticModules, // Bundled dashboard SPA (production single-port setup)
   ],
 })
