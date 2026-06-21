@@ -21,7 +21,10 @@ export function TumaDashboard() {
         ]);
         if (usageData.status === 'fulfilled') setUsage(usageData.value);
         if (planData.status === 'fulfilled') setPlan(planData.value);
-        if (sessionData.status === 'fulfilled') setSession(sessionData.value);
+        if (sessionData.status === 'fulfilled') {
+          const firstSession = sessionData.value.sessions.find(s => s.status === 'ready') || sessionData.value.sessions[0] || null;
+          setSession(firstSession);
+        }
       } catch {
         // Ignore - partial data is fine
       } finally {

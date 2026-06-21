@@ -21,8 +21,9 @@ export function TumaConnect() {
     // Check current status on mount
     const checkStatus = async () => {
       try {
-        const status = await tumaSessionApi.getStatus();
-        if (status.status === 'ready') {
+        const data = await tumaSessionApi.getStatus();
+        const activeSession = data.sessions.find(s => s.status === 'ready');
+        if (activeSession) {
           setState('ready');
         }
       } catch {

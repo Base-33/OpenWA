@@ -40,10 +40,10 @@ export class V1MessagesController {
 
     // Rate limiting
     this.rateLimiterService.checkMinuteLimit(tenant.tenantId, tenantEntity.plan);
-    await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
+    const messagesToday = await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
 
     // Warm-up limit: enforce reduced daily limit for new sessions
-    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan);
+    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan, messagesToday);
 
     // Anti-ban checks
     this.antiBanService.checkDuplicateMessage(dto.chatId, dto.text);
@@ -78,10 +78,10 @@ export class V1MessagesController {
 
     // Rate limiting
     this.rateLimiterService.checkMinuteLimit(tenant.tenantId, tenantEntity.plan);
-    await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
+    const messagesToday = await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
 
     // Warm-up limit: enforce reduced daily limit for new sessions
-    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan);
+    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan, messagesToday);
 
     // Anti-ban checks
     await this.antiBanService.validateContact(dto.chatId);
@@ -140,10 +140,10 @@ export class V1MessagesController {
 
     // Rate limiting
     this.rateLimiterService.checkMinuteLimit(tenant.tenantId, tenantEntity.plan);
-    await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
+    const messagesToday = await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
 
     // Warm-up limit: enforce reduced daily limit for new sessions
-    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan);
+    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan, messagesToday);
 
     // Anti-ban checks
     await this.antiBanService.validateContact(dto.chatId);
@@ -228,10 +228,10 @@ export class V1MessagesController {
   /**
    * Enforce warm-up limit for new sessions. During the warm-up period,
    * sessions have a reduced daily message limit that increases linearly.
+   * Accepts the already-fetched messagesToday count to avoid a redundant DB query.
    */
-  private async checkWarmUpLimit(tenantId: string, session: TenantSession, plan: TenantPlan): Promise<void> {
+  private async checkWarmUpLimit(tenantId: string, session: TenantSession, plan: TenantPlan, messagesToday: number): Promise<void> {
     const warmUpLimit = this.antiBanService.getWarmUpLimit(session.createdAt, plan);
-    const messagesToday = await this.usageService.getMessageCountToday(tenantId);
 
     if (messagesToday >= warmUpLimit) {
       throw new HttpException(

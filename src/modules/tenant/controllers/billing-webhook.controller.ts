@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Headers, HttpCode, HttpStatus, ForbiddenException } from '@nestjs/common';
+import { Controller, Post, Body, Headers, HttpCode, HttpStatus, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
 import { Public } from '../../auth/decorators/auth.decorators';
@@ -55,6 +55,16 @@ export class BillingWebhookController {
         throw new ForbiddenException('Invalid webhook signature');
       }
     } else {
+      // In production, refuse to process webhooks without a configured secret
+      const nodeEnv = this.configService.get<string>('NODE_ENV', process.env.NODE_ENV || '');
+      if (nodeEnv === 'production') {
+        this.logger.error(
+          'INTASEND_WEBHOOK_SECRET is not configured. Rejecting webhook in production mode.',
+        );
+        throw new ServiceUnavailableException(
+          'Webhook signature verification is not configured. Contact the administrator.',
+        );
+      }
       this.logger.warn(
         'INTASEND_WEBHOOK_SECRET is not configured. Webhook signature verification is disabled. ' +
         'Set INTASEND_WEBHOOK_SECRET in production to prevent spoofed payment callbacks.',

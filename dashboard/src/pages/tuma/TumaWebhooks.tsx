@@ -25,7 +25,7 @@ export function TumaWebhooks() {
   const loadWebhooks = async () => {
     try {
       const data = await tumaWebhookApi.list();
-      setWebhooks(data);
+      setWebhooks(data.webhooks);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load webhooks');
     } finally {

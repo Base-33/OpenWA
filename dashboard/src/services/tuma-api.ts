@@ -219,7 +219,7 @@ export const tumaSessionApi = {
     apiKeyRequest<{ qrCode: string; status: string }>('/v1/sessions/qr'),
 
   getStatus: () =>
-    apiKeyRequest<TumaSession>('/v1/sessions/status'),
+    apiKeyRequest<{ sessions: TumaSession[] }>('/v1/sessions/status'),
 };
 
 // =============================================================================
@@ -240,7 +240,7 @@ export const tumaMessageApi = {
     if (params?.from) query.set('from', params.from);
     if (params?.to) query.set('to', params.to);
     const queryStr = query.toString();
-    return apiKeyRequest<{ data: TumaMessage[]; total: number }>(`/v1/messages${queryStr ? `?${queryStr}` : ''}`);
+    return apiKeyRequest<{ messages: TumaMessage[]; total: number }>(`/v1/messages${queryStr ? `?${queryStr}` : ''}`);
   },
 };
 
@@ -249,7 +249,7 @@ export const tumaMessageApi = {
 // =============================================================================
 
 export const tumaWebhookApi = {
-  list: () => apiKeyRequest<TumaWebhook[]>('/v1/webhooks'),
+  list: () => apiKeyRequest<{ webhooks: TumaWebhook[] }>('/v1/webhooks'),
 
   create: (data: { url: string; events: string[] }) =>
     apiKeyRequest<TumaWebhook>('/v1/webhooks', {

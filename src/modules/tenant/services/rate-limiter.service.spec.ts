@@ -29,7 +29,7 @@ describe('RateLimiterService', () => {
     it('should pass when usage is below the daily limit', async () => {
       mockUsageService.getMessageCountToday.mockResolvedValue(50);
 
-      await expect(service.checkDailyLimit('tenant-1', TenantPlan.FREE)).resolves.toBeUndefined();
+      await expect(service.checkDailyLimit('tenant-1', TenantPlan.FREE)).resolves.toBe(50);
     });
 
     it('should throw 429 when daily limit is reached for FREE plan', async () => {
@@ -60,7 +60,7 @@ describe('RateLimiterService', () => {
     it('should allow higher limits for SCALE plan', async () => {
       mockUsageService.getMessageCountToday.mockResolvedValue(50000);
 
-      await expect(service.checkDailyLimit('tenant-1', TenantPlan.SCALE)).resolves.toBeUndefined();
+      await expect(service.checkDailyLimit('tenant-1', TenantPlan.SCALE)).resolves.toBe(50000);
     });
   });
 

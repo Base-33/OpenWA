@@ -24,7 +24,7 @@ export function TumaMessages() {
       if (fromDate) params.from = fromDate;
       if (toDate) params.to = toDate;
       const data = await tumaMessageApi.list(params);
-      setMessages(data.data);
+      setMessages(data.messages);
       setTotal(data.total);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load messages');

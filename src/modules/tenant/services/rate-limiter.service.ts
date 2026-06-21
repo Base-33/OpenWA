@@ -30,8 +30,9 @@ export class RateLimiterService {
   /**
    * Check if the tenant has exceeded their daily message limit.
    * Throws 429 if rate limit is exceeded.
+   * Returns the current daily message count for reuse by callers.
    */
-  async checkDailyLimit(tenantId: string, plan: TenantPlan): Promise<void> {
+  async checkDailyLimit(tenantId: string, plan: TenantPlan): Promise<number> {
     const limits = PLAN_LIMITS[plan];
     const messagesToday = await this.usageService.getMessageCountToday(tenantId);
 
@@ -47,6 +48,8 @@ export class RateLimiterService {
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
+
+    return messagesToday;
   }
 
   /**
