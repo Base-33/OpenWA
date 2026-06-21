@@ -13,7 +13,16 @@ interface RateLimitEntry {
 export class RateLimiterService {
   private readonly logger = createLogger('RateLimiterService');
 
-  /** In-memory per-minute rate counters keyed by tenantId */
+  /**
+   * In-memory per-minute rate counters keyed by tenantId.
+   *
+   * LIMITATION: These counters are process-local. They reset on restart and are not
+   * shared across instances in a horizontally scaled deployment. This means:
+   * - After a restart, per-minute limits reset silently.
+   * - With N instances behind a load balancer, effective burst rate is multiplied by N.
+   * The daily limit check (via UsageService DB query) is persistent and survives restarts.
+   * TODO: Migrate to Redis-backed counters when QUEUE_ENABLED=true / Redis is available.
+   */
   private readonly minuteCounters = new Map<string, RateLimitEntry>();
 
   constructor(private readonly usageService: UsageService) {}

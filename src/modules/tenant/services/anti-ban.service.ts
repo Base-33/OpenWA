@@ -17,7 +17,14 @@ const DEDUP_MAX_ENTRIES = 10_000;
 export class AntiBanService {
   private readonly logger = createLogger('AntiBanService');
 
-  /** Map of message hash -> timestamp for deduplication */
+  /**
+   * Map of message hash -> timestamp for deduplication.
+   *
+   * LIMITATION: This map is process-local. Deduplication state is lost on restart and
+   * is not shared across horizontally scaled instances. Under multiple instances, the
+   * same message can pass if it hits different instances within the dedup window.
+   * TODO: Migrate to Redis-backed deduplication when Redis is available.
+   */
   private readonly recentMessages = new Map<string, number>();
 
   constructor(

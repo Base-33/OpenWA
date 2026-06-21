@@ -184,6 +184,7 @@ if (dashboardServingEnabled && dashboardBuildPresent) {
             password: configService.get<string>('tenantDatabase.password'),
             database: configService.get<string>('tenantDatabase.name', 'tuma_tenant'),
             entities: [__dirname + '/modules/tenant/**/*.entity{.ts,.js}'],
+            // Default false for Postgres: use migrations to avoid destructive schema changes.
             synchronize: configService.get<boolean>('tenantDatabase.synchronize', false),
             migrationsRun: true,
             logging: configService.get<boolean>('tenantDatabase.logging', false),
@@ -195,7 +196,10 @@ if (dashboardServingEnabled && dashboardBuildPresent) {
           type: 'sqlite' as const,
           database: configService.get<string>('tenantDatabase.database', './data/tenant.sqlite'),
           entities: [__dirname + '/modules/tenant/**/*.entity{.ts,.js}'],
-          synchronize: configService.get<boolean>('tenantDatabase.synchronize', true),
+          // Default true for SQLite: dev convenience (no migration files needed for local dev).
+          synchronize: process.env.TENANT_DB_SYNCHRONIZE !== undefined
+            ? configService.get<boolean>('tenantDatabase.synchronize', false)
+            : true,
           logging: configService.get<boolean>('tenantDatabase.logging', false),
         };
       },

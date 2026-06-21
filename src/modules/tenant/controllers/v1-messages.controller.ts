@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Query, UseGuards, NotFoundException } from '@nestjs/common';
+import { Controller, Post, Get, Body, Query, UseGuards, NotFoundException, HttpException, HttpStatus } from '@nestjs/common';
 import { Public } from '../../auth/decorators/auth.decorators';
 import { TenantApiKeyGuard } from '../guards/tenant-api-key.guard';
 import { CurrentTenant } from '../decorators/current-tenant.decorator';
@@ -42,6 +42,9 @@ export class V1MessagesController {
     this.rateLimiterService.checkMinuteLimit(tenant.tenantId, tenantEntity.plan);
     await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
 
+    // Warm-up limit: enforce reduced daily limit for new sessions
+    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan);
+
     // Anti-ban checks
     this.antiBanService.checkDuplicateMessage(dto.chatId, dto.text);
     await this.antiBanService.validateContact(dto.chatId);
@@ -76,6 +79,9 @@ export class V1MessagesController {
     // Rate limiting
     this.rateLimiterService.checkMinuteLimit(tenant.tenantId, tenantEntity.plan);
     await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
+
+    // Warm-up limit: enforce reduced daily limit for new sessions
+    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan);
 
     // Anti-ban checks
     await this.antiBanService.validateContact(dto.chatId);
@@ -135,6 +141,9 @@ export class V1MessagesController {
     // Rate limiting
     this.rateLimiterService.checkMinuteLimit(tenant.tenantId, tenantEntity.plan);
     await this.rateLimiterService.checkDailyLimit(tenant.tenantId, tenantEntity.plan);
+
+    // Warm-up limit: enforce reduced daily limit for new sessions
+    await this.checkWarmUpLimit(tenant.tenantId, session, tenantEntity.plan);
 
     // Anti-ban checks
     await this.antiBanService.validateContact(dto.chatId);
@@ -214,5 +223,26 @@ export class V1MessagesController {
       sticker: 'image/webp',
     };
     return mimetypes[mediaType] || 'application/octet-stream';
+  }
+
+  /**
+   * Enforce warm-up limit for new sessions. During the warm-up period,
+   * sessions have a reduced daily message limit that increases linearly.
+   */
+  private async checkWarmUpLimit(tenantId: string, session: TenantSession, plan: TenantPlan): Promise<void> {
+    const warmUpLimit = this.antiBanService.getWarmUpLimit(session.createdAt, plan);
+    const messagesToday = await this.usageService.getMessageCountToday(tenantId);
+
+    if (messagesToday >= warmUpLimit) {
+      throw new HttpException(
+        {
+          statusCode: HttpStatus.TOO_MANY_REQUESTS,
+          message: `Warm-up limit reached. New sessions have a gradual message limit that increases over time. Current limit: ${warmUpLimit} messages/day.`,
+          limit: warmUpLimit,
+          used: messagesToday,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
   }
 }

@@ -48,7 +48,7 @@ export function TumaBilling() {
           tumaBillingApi.getPayments(),
         ]);
         if (planData.status === 'fulfilled') setPlan(planData.value);
-        if (paymentData.status === 'fulfilled') setPayments(paymentData.value);
+        if (paymentData.status === 'fulfilled') setPayments(paymentData.value.payments);
       } catch {
         // Partial data is acceptable
       } finally {

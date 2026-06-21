@@ -1,9 +1,10 @@
-import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { createParamDecorator, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Request } from 'express';
 
 /**
  * Extract the authenticated tenant from the request.
  * Works with both JWT auth (req.user) and tenant API key auth (req.tenant).
+ * Throws UnauthorizedException if no valid tenant context is found.
  * @example @CurrentTenant() tenant: { tenantId: string; email?: string }
  */
 export const CurrentTenant = createParamDecorator(
@@ -20,6 +21,6 @@ export const CurrentTenant = createParamDecorator(
       return request.tenant;
     }
 
-    return { tenantId: '' };
+    throw new UnauthorizedException('No authenticated tenant context found');
   },
 );

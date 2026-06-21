@@ -78,14 +78,34 @@ export class V1WebhooksController {
     @CurrentTenant() tenant: { tenantId: string },
     @Param('id') webhookId: string,
   ) {
-    const session = await this.getActiveSession(tenant.tenantId);
-
-    await this.webhookService.delete(session.openwaSessionId, webhookId);
-
-    // Record usage
-    await this.usageService.record(tenant.tenantId, UsageType.API_CALL, session.openwaSessionId, {
-      endpoint: 'DELETE /api/v1/webhooks/:id',
+    // Verify the webhook belongs to one of the tenant's sessions
+    const sessions = await this.tenantSessionRepository.find({
+      where: { tenantId: tenant.tenantId },
     });
+    if (!sessions.length) {
+      throw new NotFoundException('No session found. Please connect a session first via POST /api/v1/sessions/connect');
+    }
+
+    // Try to find and delete the webhook across any of the tenant's sessions
+    let deleted = false;
+    for (const session of sessions) {
+      try {
+        await this.webhookService.delete(session.openwaSessionId, webhookId);
+        deleted = true;
+
+        // Record usage
+        await this.usageService.record(tenant.tenantId, UsageType.API_CALL, session.openwaSessionId, {
+          endpoint: 'DELETE /api/v1/webhooks/:id',
+        });
+        break;
+      } catch {
+        // Webhook not found on this session, try next
+      }
+    }
+
+    if (!deleted) {
+      throw new NotFoundException(`Webhook with id '${webhookId}' not found`);
+    }
 
     return { success: true };
   }

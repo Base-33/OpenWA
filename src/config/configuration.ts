@@ -64,13 +64,25 @@ export default () => ({
     port: parseInt(process.env.TENANT_DB_PORT || '5432', 10),
     username: process.env.TENANT_DB_USERNAME,
     password: process.env.TENANT_DB_PASSWORD,
-    synchronize: process.env.TENANT_DB_SYNCHRONIZE !== 'false',
+    // For Postgres: default false (use migrations). For SQLite: default true (dev convenience).
+    // The app.module.ts tenant DB factory resolves the appropriate default per DB type.
+    synchronize: process.env.TENANT_DB_SYNCHRONIZE === 'true',
     logging: process.env.TENANT_DB_LOGGING === 'true',
   },
 
   // Tenant Auth configuration
   tenantAuth: {
-    jwtSecret: process.env.JWT_SECRET || 'tuma-dev-secret',
+    jwtSecret: (() => {
+      const secret = process.env.JWT_SECRET;
+      if (!secret && process.env.NODE_ENV === 'production') {
+        throw new Error(
+          'FATAL: JWT_SECRET environment variable is not set. ' +
+          'A secure random secret is required in production to prevent token forgery. ' +
+          'Set JWT_SECRET before starting the application.',
+        );
+      }
+      return secret || 'tuma-dev-secret';
+    })(),
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
   },
 

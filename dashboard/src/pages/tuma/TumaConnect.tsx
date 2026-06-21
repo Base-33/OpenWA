@@ -38,7 +38,7 @@ export function TumaConnect() {
     setState('connecting');
 
     try {
-      await tumaSessionApi.connect();
+      await tumaSessionApi.connect('default');
       // Start polling for QR code
       pollRef.current = setInterval(async () => {
         try {

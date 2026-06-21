@@ -209,8 +209,11 @@ export const tenantApiKeysApi = {
 // =============================================================================
 
 export const tumaSessionApi = {
-  connect: () =>
-    apiKeyRequest<TumaSession>('/v1/sessions/connect', { method: 'POST' }),
+  connect: (name: string) =>
+    apiKeyRequest<TumaSession>('/v1/sessions/connect', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    }),
 
   getQr: () =>
     apiKeyRequest<{ qrCode: string; status: string }>('/v1/sessions/qr'),
@@ -224,10 +227,10 @@ export const tumaSessionApi = {
 // =============================================================================
 
 export const tumaMessageApi = {
-  sendText: (to: string, text: string) =>
+  sendText: (chatId: string, text: string) =>
     apiKeyRequest<{ messageId: string }>('/v1/messages/send-text', {
       method: 'POST',
-      body: JSON.stringify({ to, text }),
+      body: JSON.stringify({ chatId, text }),
     }),
 
   list: (params?: { limit?: number; offset?: number; from?: string; to?: string }) => {
@@ -279,5 +282,5 @@ export const tumaBillingApi = {
 
   getSubscription: () => apiKeyRequest<BillingPlan>('/v1/billing/subscription'),
 
-  getPayments: () => apiKeyRequest<Payment[]>('/v1/billing/payments'),
+  getPayments: () => apiKeyRequest<{ payments: Payment[] }>('/v1/billing/payments'),
 };
