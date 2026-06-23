@@ -55,6 +55,47 @@ export default () => ({
     sslRejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false',
   },
 
+  // Tenant Database configuration (multi-tenant foundation)
+  tenantDatabase: {
+    type: process.env.TENANT_DB_TYPE || 'sqlite',
+    database: process.env.TENANT_DB_NAME || './data/tenant.sqlite',
+    name: process.env.TENANT_DB_NAME || 'tuma_tenant',
+    host: process.env.TENANT_DB_HOST || 'localhost',
+    port: parseInt(process.env.TENANT_DB_PORT || '5432', 10),
+    username: process.env.TENANT_DB_USERNAME,
+    password: process.env.TENANT_DB_PASSWORD,
+    // For Postgres: default false (use migrations). For SQLite: default true (dev convenience).
+    // The app.module.ts tenant DB factory resolves the appropriate default per DB type.
+    synchronize: process.env.TENANT_DB_SYNCHRONIZE === 'true',
+    logging: process.env.TENANT_DB_LOGGING === 'true',
+  },
+
+  // Tenant Auth configuration
+  tenantAuth: {
+    jwtSecret: (() => {
+      const secret = process.env.JWT_SECRET;
+      if (!secret && process.env.NODE_ENV === 'production') {
+        throw new Error(
+          'FATAL: JWT_SECRET environment variable is not set. ' +
+          'A secure random secret is required in production to prevent token forgery. ' +
+          'Set JWT_SECRET before starting the application.',
+        );
+      }
+      return secret || 'tuma-dev-secret';
+    })(),
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
+  },
+
+  // Billing / Intasend configuration
+  billing: {
+    intasend: {
+      apiKey: process.env.INTASEND_API_KEY || '',
+      publishableKey: process.env.INTASEND_PUBLISHABLE_KEY || '',
+      environment: (process.env.INTASEND_ENVIRONMENT || 'sandbox') as 'sandbox' | 'live',
+      webhookSecret: process.env.INTASEND_WEBHOOK_SECRET || '',
+    },
+  },
+
   // WhatsApp engine configuration
   engine: {
     type: process.env.ENGINE_TYPE || 'whatsapp-web.js',
